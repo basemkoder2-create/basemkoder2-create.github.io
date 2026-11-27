@@ -1,6 +1,0 @@
-/logo.png
-  Cache-Control: public, max-age=86400
-/app.js
-  Cache-Control: public, max-age=3600
-/products.js
-  Cache-Control: public, max-age=3600

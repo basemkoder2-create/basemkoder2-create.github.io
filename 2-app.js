@@ -16,7 +16,7 @@ let cat="الكل",cart={};
 try{cart=JSON.parse(localStorage.getItem("cart7")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("cart7",JSON.stringify(cart))}catch(e){}};
 const nf=n=>n.toLocaleString("ar-EG",{maximumFractionDigits:2});
-$("pn").textContent="الأسعار هي سعر الجمهور وقابلة للتغيير، والتوفر والسعر النهائي بيتأكدوا معاك على واتساب. الصور لسه مش متاحة، والأيقونة بتمثل القسم.";
+$("pn").textContent="الأسعار هي سعر الجمهور وقابلة للتغيير، والتوفر والسعر النهائي بيتأكدوا معاك على واتساب. الصور متاحة لبعض الأصناف بس، والباقي الأيقونة بتمثل القسم.";
 function priceHTML(p){if(p.price==null)return '<div class="price">السعر عند الاستفسار</div>';return '<div class="price">'+nf(p.price)+' ج.م'+(PRICES_ARE_REAL?'':'<small>سعر تقريبي (مثال)</small>')+'</div>'}
 const ALL="الكل";
 const PRODUCTS=(typeof DATA!=="undefined"?DATA:[]).map(d=>({name:d[0],cat:CATEGORIES[d[1]],ci:d[1],price:d[2],icon:CAT_ICON[d[1]]}));
@@ -33,7 +33,7 @@ function render(reset){
  for(let i=0;i<PRODUCTS.length;i++){const p=PRODUCTS[i];if(cat!==ALL&&p.cat!==cat)continue;let ok=true;for(const t of qs)if(p.k.indexOf(t)<0){ok=false;break}if(ok)list.push(i)}
  $("pc").textContent=nf(list.length)+" منتج";
  const part=list.slice(0,shown);
- $("grid").innerHTML=part.length?part.map(i=>{const p=PRODUCTS[i];return '<div class="pcard"><div class="ic">'+p.icon+'</div><span class="cat">'+p.cat+'</span><h3>'+esc(p.name)+'</h3>'+priceHTML(p)+(cart[i]?'<div class="qty"><button onclick="chg('+i+',1)">+</button><b>'+nf(cart[i])+'</b><button onclick="chg('+i+',-1)">−</button></div>':'<button class="add" onclick="chg('+i+',1)">أضف للسلة</button>')+'</div>'}).join("")+(list.length>shown?'<button class="more" onclick="shown+=PAGE;render(false)">عرض المزيد ('+nf(list.length-shown)+' منتج)</button>':''):'<div class="empty">مفيش منتج بالاسم ده. اسأل الصيدلي من زر الاستفسار.</div>';
+ $("grid").innerHTML=part.length?part.map(i=>{const p=PRODUCTS[i];return '<div class="pcard"><div class="ic">'+(window.IMG&&IMG[i]?'<img src="'+IMG[i]+'" alt="'+esc(p.name)+'" loading="lazy">':p.icon)+'</div><span class="cat">'+p.cat+'</span><h3>'+esc(p.name)+'</h3>'+priceHTML(p)+(cart[i]?'<div class="qty"><button onclick="chg('+i+',1)">+</button><b>'+nf(cart[i])+'</b><button onclick="chg('+i+',-1)">−</button></div>':'<button class="add" onclick="chg('+i+',1)">أضف للسلة</button>')+'</div>'}).join("")+(list.length>shown?'<button class="more" onclick="shown+=PAGE;render(false)">عرض المزيد ('+nf(list.length-shown)+' منتج)</button>':''):'<div class="empty">مفيش منتج بالاسم ده. اسأل الصيدلي من زر الاستفسار.</div>';
  const n=Object.values(cart).reduce((a,b)=>a+b,0);$("cnt1").textContent=$("cnt2").textContent=nf(n);
 }
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");

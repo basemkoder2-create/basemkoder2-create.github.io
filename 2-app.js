@@ -71,6 +71,57 @@ function sendInq(){
  if(!q){alert("اكتب سؤالك أولاً");return}
  wa("استفسار من موقع "+PHARMACY+"\n\n"+q+(n?"\nالاسم: "+n:"")+(p?"\nالموبايل: "+p:""));
 }
+
+/* ===== برنامج الوزن (تخسيس / زيادة وزن): بدون تخزين، الرسالة تتبعت واتساب فقط ===== */
+const WZ={goal:"",step:0,d:{}};
+const WN=6;
+const CH=["سكر","ضغط","غدة درقية","قلب","كلى","كبد","كوليسترول ودهون","قولون","أنيميا","لا يوجد"];
+const WSEC=(id,arr)=>'<div class="wc" id="'+id+'">'+arr.map(v=>'<label><input type="checkbox" value="'+v+'">'+v+'</label>').join("")+'</div>';
+const WRAD=(id,arr)=>'<div class="wc" id="'+id+'">'+arr.map(v=>'<label><input type="radio" name="'+id+'" value="'+v+'">'+v+'</label>').join("")+'</div>';
+const wv=id=>{const e=$(id);return e?e.value.trim():""};
+const wchk=id=>[...document.querySelectorAll("#"+id+" input:checked")].map(i=>i.value);
+function wsave(){const g=(k,v)=>{if(v!==undefined)WZ.d[k]=v};
+ const s=WZ.step;
+ if(s===1){["wn","wa","wh","ww","wt"].forEach(k=>g(k,wv(k)));g("wsx",wchk("wsx")[0]||"")}
+ if(s===2){g("chr",wchk("wch"));["wch2","wal","wmed","wsur"].forEach(k=>g(k,wv(k)));g("preg",wchk("wpg")[0]||"");g("doc",wchk("wdoc")[0]||"")}
+ if(s===3){g("act",wchk("wact")[0]||"");["wml","wdis","wprev","wsup"].forEach(k=>g(k,wv(k)));g("chg3",wchk("wc3")[0]||"")}
+ if(s===4){g("tf",wchk("wtf")[0]||"");g("wtm",wv("wtm"))}}
+function wrestore(){const d=WZ.d;
+ for(const k of ["wn","wa","wh","ww","wt","wch2","wal","wmed","wsur","wml","wdis","wprev","wsup","wtm"])if($(k)&&d[k])$(k).value=d[k];
+ const pick=(id,v)=>{(Array.isArray(v)?v:[v]).forEach(x=>{const i=document.querySelector('#'+id+' input[value="'+x+'"]');if(i)i.checked=true})};
+ pick("wsx",d.wsx||[]);pick("wch",d.chr||[]);pick("wpg",d.preg||[]);pick("wdoc",d.doc||[]);pick("wact",d.act||[]);pick("wc3",d.chg3||[]);pick("wtf",d.tf||[]);
+ document.querySelectorAll("#wzb .wc label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));bmi()}
+function bmi(){const h=+wv("wh"),w=+wv("ww"),t=+wv("wt"),b=$("bmi");if(!b)return;
+ if(h>80&&w>10){const m=h/100,x=w/(m*m);let c=x<18.5?"نحافة":x<25?"وزن طبيعي":x<30?"زيادة وزن":"سمنة";let s="مؤشر كتلة الجسم الحالي: <b>"+x.toFixed(1)+"</b> ("+c+")";if(t>10)s+="<br>مؤشر الوزن المستهدف: <b>"+(t/(m*m)).toFixed(1)+"</b>";b.innerHTML=s;b.style.display="block"}else b.style.display="none"}
+function bmiTxt(){const d=WZ.d,h=+d.wh,w=+d.ww,t=+d.wt;if(!(h>80&&w>10))return "";const m=h/100;let s=(w/(m*m)).toFixed(1);return t>10?s+" (الحالي) / "+(t/(m*m)).toFixed(1)+" (المستهدف)":s}
+function wmsg(){const d=WZ.d,L=[];const add=(k,v)=>{if(v&&String(v).length)L.push("• "+k+": "+v)};
+ L.push("طلب برنامج "+(WZ.goal==="lose"?"تخسيس (إنقاص وزن)":"زيادة وزن")+" من موقع "+PHARMACY);L.push("");
+ L.push("*البيانات الأساسية*");add("الاسم",d.wn);add("السن",d.wa);add("النوع",d.wsx);add("الطول",d.wh+" سم");add("الوزن الحالي",d.ww+" كجم");add("الوزن المستهدف",d.wt?d.wt+" كجم":"");add("مؤشر كتلة الجسم (BMI)",bmiTxt());L.push("");
+ L.push("*الحالة الصحية*");const ch=(d.chr||[]).filter(x=>x!=="لا يوجد").concat(d.wch2?[d.wch2]:[]);add("أمراض مزمنة",ch.length?ch.join("، "):((d.chr||[]).length?"لا يوجد":"غير محدد"));add("حساسية",d.wal||"لا يوجد");add("أدوية حالية",d.wmed||"لا يوجد");if(d.wsx==="أنثى")add("حمل / رضاعة",d.preg);add("عمليات سابقة",d.wsur||"لا يوجد");add("متابع مع دكتور",d.doc);L.push("");
+ L.push("*نمط الحياة*");add("مستوى النشاط",d.act);add("عدد الوجبات في اليوم",d.wml);add("أكل مش بيحبه",d.wdis);add("محاولات سابقة",d.wprev);add("تغيّر الوزن آخر ٣ شهور",d.chg3);add("مكملات جرّبها",d.wsup);L.push("");
+ L.push("*الهدف*");add("المدة المطلوبة",d.tf);add("أنسب وقت للتواصل",d.wtm);L.push("");L.push("برجاء مراجعة حالتي وتجهيز الخطة المناسبة. شكرًا.");return L.join("\n")}
+function wview(){const s=WZ.step;let h="";
+ $("wpi").style.width=(s/(WN-1)*100)+"%";
+ if(s===0)h='<p style="color:var(--m);font-size:14px;margin-bottom:12px">اختار هدفك وجاوب على كام سؤال. الصيدلي هيراجع حالتك ويجهزلك خطة مناسبة.</p><div class="wg"><button class="wb '+(WZ.goal==="lose"?"on":"")+'" onclick="WZ.goal=\'lose\';wgo(1)"><span>🏃</span>تخسيس</button><button class="wb '+(WZ.goal==="gain"?"on":"")+'" onclick="WZ.goal=\'gain\';wgo(1)"><span>💪</span>زيادة وزن</button></div>';
+ if(s===1)h='<label class="wl">الاسم</label><input class="f" id="wn" placeholder="الاسم بالكامل"><div class="wr"><div><label class="wl">السن</label><input class="f" id="wa" inputmode="numeric" placeholder="سنة"></div></div><label class="wl">النوع</label>'+WRAD("wsx",["ذكر","أنثى"])+'<div class="wr"><div><label class="wl">الطول <small>(سم)</small></label><input class="f" id="wh" inputmode="numeric" oninput="bmi()"></div><div><label class="wl">الوزن الحالي <small>(كجم)</small></label><input class="f" id="ww" inputmode="decimal" oninput="bmi()"></div></div><label class="wl">الوزن المستهدف <small>(كجم)</small></label><input class="f" id="wt" inputmode="decimal" oninput="bmi()"><div class="bmi" id="bmi"></div>';
+ if(s===2)h='<label class="wl">أمراض مزمنة <small>(اختار الموجود)</small></label>'+WSEC("wch",CH)+'<input class="f" id="wch2" placeholder="أمراض أخرى (اختياري)"><label class="wl">حساسية <small>(أكل أو أدوية)</small></label><input class="f" id="wal" placeholder="لا يوجد / اكتب النوع"><label class="wl">أدوية بتاخدها حاليًا</label><input class="f" id="wmed" placeholder="لا يوجد / اكتب الأسماء"><div id="wpgw">'+(WZ.d.wsx==="أنثى"?'<label class="wl">حمل أو رضاعة؟</label>'+WRAD("wpg",["لا","حامل","مرضعة"]):'')+'</div><label class="wl">عمليات جراحية سابقة</label><input class="f" id="wsur" placeholder="لا يوجد / اكتب النوع"><label class="wl">متابع مع دكتور بخصوص الوزن؟</label>'+WRAD("wdoc",["نعم","لا"]);
+ if(s===3)h='<label class="wl">مستوى النشاط</label>'+WRAD("wact",["قليل (مكتبي)","متوسط","عالي (رياضة)"])+'<label class="wl">عدد الوجبات في اليوم</label><input class="f" id="wml" inputmode="numeric" placeholder="مثلاً 3"><label class="wl">أكل مش بتحبه</label><input class="f" id="wdis" placeholder="اختياري"><label class="wl">محاولات سابقة</label><input class="f" id="wprev" placeholder="رجيم أو علاج جرّبته قبل كده (اختياري)"><label class="wl">تغيّر وزنك آخر ٣ شهور</label>'+WRAD("wc3",["زاد","نقص","ثابت"])+'<label class="wl">مكملات جرّبتها</label><input class="f" id="wsup" placeholder="اختياري">';
+ if(s===4)h='<label class="wl">المدة اللي عايز توصل فيها لهدفك</label>'+WRAD("wtf",["شهر","٣ شهور","٦ شهور","أكتر من كده"])+'<label class="wl">أنسب وقت نتواصل معاك فيه <small>(اختياري)</small></label><input class="f" id="wtm" placeholder="مثلاً: بعد الساعة ٥ العصر">';
+ if(s===5)h='<p style="font-size:14px;color:var(--m);margin-bottom:8px">راجع بياناتك. دي الرسالة اللي هتتبعت للصيدلية على واتساب:</p><div class="pre" id="wpre"></div>';
+ h+='<div class="dis">⚠️ المعلومات هنا عامة وليست علاجًا. الخطة بتتحدد بعد ما الصيدلي أو الدكتور يراجع حالتك. لو عندك مرض مزمن أو حامل أو مرضعة، لازم المراجعة قبل أي برنامج.</div>';
+ if(s>0)h+='<div class="wnav"><button class="bk" onclick="wgo(-1)">رجوع</button><button class="go" onclick="'+(s===5?'wsend()':'wgo(1)')+'">'+(s===5?'إرسال على واتساب':'التالي')+'</button></div>';
+ $("wzb").innerHTML=h;$("wzt").textContent=(WZ.goal==="gain"?"💪 زيادة وزن":WZ.goal==="lose"?"🏃 تخسيس":"⚖️ برنامج الوزن")+(s?" · "+s+"/"+(WN-1):"");
+ if(s>0&&s<5)wrestore();if(s===5)$("wpre").textContent=wmsg();
+ document.querySelectorAll("#wzb .wc input").forEach(i=>i.onchange=()=>{const w=i.closest(".wc");if(i.type==="radio")w.querySelectorAll("label").forEach(l=>l.classList.remove("on"));if(i.id!==undefined&&w.id==="wch"&&i.value==="لا يوجد"&&i.checked)w.querySelectorAll("input").forEach(x=>{if(x!==i)x.checked=false});if(w.id==="wch"&&i.value!=="لا يوجد"&&i.checked){const n=w.querySelector('input[value="لا يوجد"]');if(n)n.checked=false}w.querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));if(w.id==="wsx"){WZ.d.wsx=i.value}});
+ $("wz").querySelector(".sheet").scrollTop=0}
+function wgo(n){
+ if(n>0&&WZ.step===0&&!WZ.goal)return;
+ wsave();
+ if(n>0&&WZ.step===1){const d=WZ.d;if(!d.wn||!d.wa||!d.wsx||!(+d.wh>80)||!(+d.ww>10)){alert("من فضلك اكتب الاسم والسن والنوع والطول والوزن الحالي");return}}
+ WZ.step=Math.max(0,Math.min(WN-1,WZ.step+n));wview()}
+function openWz(){WZ.step=0;wview();$("wz").classList.add("show")}
+function closeWz(){wsave();$("wz").classList.remove("show")}
+function wsend(){wa(wmsg())}
 function hideSg(){$("sg").classList.remove("show");$("qx").hidden=$("q").value===""}
 function suggest(){
  const v=$("q").value.trim();$("qx").hidden=v==="";

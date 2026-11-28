@@ -51,13 +51,19 @@ function drawCart(){
 function openCart(){drawCart();$("ovc").classList.add("show")}
 function openInq(){$("ovi").classList.add("show")}
 function closeAll(){$("ovc").classList.remove("show");$("ovi").classList.remove("show")}
+const PM={cod:["الدفع عند الاستلام",""],insta:["إنستاباي (InstaPay)","01021816464"],wallet:["محفظة إلكترونية","01030143906"]};
+const pmv=()=>{const r=document.querySelector('input[name=pm]:checked');return r?r.value:"cod"};
+function pmUpd(){const v=pmv();document.querySelectorAll(".po").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));const b=$("pmi");if(v==="cod"){b.style.display="none";return}b.style.display="block";b.innerHTML='حوّل المبلغ على الرقم <span class="nn">'+PM[v][1].replace(/(\d{3})(\d{4})(\d{4})/,"$1 $2 $3")+'</span> <button class="cp" type="button" onclick="cpy(\''+PM[v][1]+'\',this)">نسخ</button><br>وابعت صورة التحويل على واتساب مع الطلب.'}
+document.querySelectorAll('input[name=pm]').forEach(r=>r.onchange=pmUpd);
+function cpy(t,b){const d=()=>{const o=b.textContent;b.textContent="تم النسخ ✓";setTimeout(()=>b.textContent=o,1500)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(d,d);else d()}
+$("wafab").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("مرحبا، عندي استفسار من موقع "+PHARMACY);
 function wa(msg){window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank")}
 function sendOrder(){
  const nm=$("nm").value.trim(),ad=$("ad").value.trim(),ph=$("ph").value.trim();
  if(!nm||!ad||!ph){alert("من فضلك اكتب الاسم والعنوان ورقم الموبايل");return}
  let m="طلب جديد من موقع "+PHARMACY+"\n\n";
  for(const i in cart){const p=PRODUCTS[i];m+="• "+p.name+" × "+cart[i]+(p.price!=null?" ("+p.price*cart[i]+" ج.م"+(PRICES_ARE_REAL?"":" تقريبي")+")":"")+"\n"}
- const r=total();m+="\n"+(PRICES_ARE_REAL?"الإجمالي: ":"الإجمالي التقريبي: ")+r.t+" ج.م"+(r.unk?" + منتجات بسعر عند الاستفسار":"")+"\nبرجاء تأكيد الأسعار والتوفر.\n\nالاسم: "+nm+"\nالعنوان: "+ad+"\nالموبايل: "+ph;
+ const r=total();m+="\n"+(PRICES_ARE_REAL?"الإجمالي: ":"الإجمالي التقريبي: ")+r.t+" ج.م"+(r.unk?" + منتجات بسعر عند الاستفسار":"")+"\nطريقة الدفع: "+PM[pmv()][0]+(pmv()!=="cod"?" ("+PM[pmv()][1]+") - هبعت صورة التحويل":"")+"\nبرجاء تأكيد الأسعار والتوفر.\n\nالاسم: "+nm+"\nالعنوان: "+ad+"\nالموبايل: "+ph;
  wa(m);
 }
 function sendInq(){

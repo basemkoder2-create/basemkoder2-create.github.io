@@ -13,7 +13,7 @@ const CAT_ICON = ["pill", "bottle", "tube", "syringe", "drop", "tube", "pill", "
 
 const $=id=>document.getElementById(id);
 const EMO=["💊","🧴","🧪","💉","🧼","💇","🍊","👃","👶","🌿","🦠","🌡️","🧫","🤰","🩹","👁️","🤧","🕯️","🩸","🍽️","❤️","🦷","🧠","🚻","📟","🦴","📦"];
-let cat="الكل",cart={};
+let cat="الكل",cart={},full=false;
 try{cart=JSON.parse(localStorage.getItem("cart7")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("cart7",JSON.stringify(cart))}catch(e){}};
 const nf=n=>n.toLocaleString("ar-EG",{maximumFractionDigits:2});
@@ -27,11 +27,11 @@ const PAGE=48;let shown=PAGE;
 function render(reset){
  if(reset!==false)shown=PAGE;
  if(!$("chips").children.length){$("chips").innerHTML=[ALL].concat(CATEGORIES).map((c,k)=>'<button class="chip" data-c="'+c+'"><i>'+(k?EMO[k-1]:"🏠")+'</i>'+c+'</button>').join("");
-  $("chips").onclick=e=>{const b=e.target.closest(".chip");if(b){cat=b.dataset.c;$("q").value="";$("cq").value="";render();window.scrollTo(0,0)}}}
+  $("chips").onclick=e=>{const b=e.target.closest(".chip");if(b){cat=b.dataset.c;full=false;$("q").value="";hideSg();$("cq").value="";render();window.scrollTo(0,0)}}}
  document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.dataset.c===cat));
  const inCat=cat!==ALL;$("cv").hidden=!inCat;if(inCat)$("cvt").textContent=EMO[CATEGORIES.indexOf(cat)]+" "+cat;
- document.body.classList.toggle("act",inCat||$("q").value.trim()!=="");
- const qs=nz(($(inCat?"cq":"q")).value.trim()).split(/\s+/).filter(Boolean);
+ document.body.classList.toggle("act",inCat||full);
+ const qs=nz(inCat?$("cq").value.trim():(full?$("q").value.trim():"")).split(/\s+/).filter(Boolean);
  const list=[];
  for(let i=0;i<PRODUCTS.length;i++){const p=PRODUCTS[i];if(cat!==ALL&&p.cat!==cat)continue;let ok=true;for(const t of qs)if(p.k.indexOf(t)<0){ok=false;break}if(ok)list.push(i)}
  $("pc").textContent=nf(list.length)+" منتج";
@@ -65,4 +65,22 @@ function sendInq(){
  if(!q){alert("اكتب سؤالك أولاً");return}
  wa("استفسار من موقع "+PHARMACY+"\n\n"+q+(n?"\nالاسم: "+n:"")+(p?"\nالموبايل: "+p:""));
 }
-$("q").oninput=()=>{cat=ALL;$("cq").value="";render();window.scrollTo(0,0)};$("cq").oninput=render;$("cvb").onclick=()=>{cat=ALL;$("cq").value="";render()};render();if(!PRODUCTS.length)$("grid").innerHTML='<div class="empty">تعذر تحميل المنتجات. حدّث الصفحة أو اتصل بالصيدلية.</div>';
+function hideSg(){$("sg").classList.remove("show");$("qx").hidden=$("q").value===""}
+function suggest(){
+ const v=$("q").value.trim();$("qx").hidden=v==="";
+ if(!v){$("sg").classList.remove("show");return}
+ const qs=nz(v).split(/\s+/).filter(Boolean),hit=[];let tot=0;
+ for(let i=0;i<PRODUCTS.length;i++){const p=PRODUCTS[i];let ok=true;for(const t of qs)if(p.k.indexOf(t)<0){ok=false;break}if(ok){tot++;if(hit.length<10)hit.push(i)}}
+ const r=$("q").closest(".search").getBoundingClientRect(),s=$("sg");
+ s.style.top=(r.bottom+window.scrollY+4)+"px";s.style.left=(r.left+window.scrollX)+"px";s.style.width=r.width+"px";
+ s.innerHTML=hit.length?hit.map(i=>{const p=PRODUCTS[i];return '<div class="sr" data-i="'+i+'"><div class="th">'+(window.IMG&&IMG[i]?'<img src="'+IMG[i]+'" alt="">':p.icon)+'</div><div class="nm">'+esc(p.name)+'</div><div class="pr">'+(p.price==null?'عند الاستفسار':nf(p.price)+' ج.م')+(cart[i]?'<em>في السلة ×'+nf(cart[i])+'</em>':'')+'</div></div>'}).join("")+(tot>hit.length?'<div class="sr all" data-all="1">عرض كل النتائج ('+nf(tot)+')</div>':''):'<div class="sr all">مفيش منتج بالاسم ده. اسأل الصيدلي من زر الاستفسار.</div>';
+ s.classList.add("show");
+}
+$("q").oninput=()=>{cat=ALL;full=false;$("cq").value="";render();suggest()};
+$("q").onfocus=()=>{if($("q").value.trim())suggest()};
+$("q").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();showAll()}};
+function showAll(){if(!$("q").value.trim())return;full=true;$("sg").classList.remove("show");$("q").blur();render();window.scrollTo(0,0)}
+$("qx").onclick=()=>{$("q").value="";full=false;$("sg").classList.remove("show");$("qx").hidden=true;render();$("q").focus()};
+$("sg").onclick=e=>{const r=e.target.closest(".sr");if(!r)return;if(r.dataset.all){showAll();return}if(r.dataset.i!==undefined){chg(+r.dataset.i,1);suggest()}};
+document.addEventListener("click",e=>{if(!e.target.closest("#sg")&&!e.target.closest(".search"))$("sg").classList.remove("show")});
+$("cq").oninput=render;$("cvb").onclick=()=>{cat=ALL;full=false;$("cq").value="";render()};render();if(!PRODUCTS.length)$("grid").innerHTML='<div class="empty">تعذر تحميل المنتجات. حدّث الصفحة أو اتصل بالصيدلية.</div>';

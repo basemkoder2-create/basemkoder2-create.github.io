@@ -92,6 +92,15 @@ body.act nav{display:none}body.act .sec{margin:10px 0 6px}.chips{scrollbar-width
 .cp{align-self:flex-start;border:1px solid var(--a);background:var(--g);color:var(--d);border-radius:10px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px}
 .pm{margin:10px 0 4px}.pm>b{display:block;margin-bottom:6px;color:var(--d)}.po{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--b);border-radius:10px;margin:6px 0;cursor:pointer;background:#fff;font-weight:600}.po input{accent-color:#224696;width:18px;height:18px}.po.on{border-color:var(--a);background:var(--g)}
 #pmi{background:var(--g);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--d);margin-top:6px;display:none}#pmi .nn{direction:ltr;display:inline-block;font-weight:800;font-size:17px}
+.wm{margin:16px 0;border-radius:16px;background:linear-gradient(135deg,#eaf6fd,#d3ecfa);border:1px solid var(--a);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer}.wm .e{font-size:34px}.wm h3{font-size:17px;color:var(--d)}.wm p{font-size:13px;color:var(--m);margin-top:3px}.wm .go2{margin-inline-start:auto;background:var(--d);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+#wz .sheet{max-width:560px}#wz h2{font-size:18px}.wp{height:6px;background:var(--g);border-radius:6px;margin:4px 0 14px;overflow:hidden}.wp i{display:block;height:100%;background:var(--a2);width:0;transition:.2s}
+.wl{display:block;font-weight:700;font-size:14px;margin:12px 0 2px;color:var(--d)}.wl small{font-weight:500;color:var(--m)}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wb{border:2px solid var(--b);background:#fff;border-radius:14px;padding:18px 8px;font:inherit;font-weight:800;font-size:16px;color:var(--t);cursor:pointer;text-align:center}.wb.on{border-color:var(--a2);background:var(--g);color:var(--d)}.wb span{display:block;font-size:30px;margin-bottom:4px}
+.wc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.wc label{border:1px solid var(--b);border-radius:20px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer;background:#fff}.wc label.on{background:var(--a);border-color:var(--a);color:var(--d)}.wc input{display:none}
+#wz .f{margin:4px 0}.wr{display:flex;gap:8px}.wr>*{flex:1}.bmi{background:var(--g);border-radius:10px;padding:9px 12px;font-size:14px;color:var(--d);margin-top:8px;display:none}
+.wnav{display:flex;gap:8px;margin-top:16px}.wnav .go{margin:0}.wnav .bk{flex:0 0 auto;padding:0 18px}
+.dis{background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5200;margin-top:12px;line-height:1.6}
+.pre{background:#f4fbf6;border:1px solid #bfe3c9;border-radius:12px;padding:12px;font-size:14px;line-height:1.8;white-space:pre-wrap;max-height:46vh;overflow:auto}
 </style></head><body><div id="sg"></div>
 <header>
  <a class="logo" href="#"><img alt="صيدلية خضير" src="4-logo.png"></a>
@@ -99,10 +108,11 @@ body.act nav{display:none}body.act .sec{margin:10px 0 6px}.chips{scrollbar-width
  <div class="search"><input id="q" placeholder="ابحث عن دواء أو منتج" autocomplete="off" enterkeyhint="search"><span id="qx" hidden style="cursor:pointer">✕</span><span id="qi">🔍</span></div>
  <button class="cartb" onclick="openCart()">🛒 السلة<span class="cnt" id="cnt1">0</span></button>
 </header>
-<nav><a class="pill" href="#hours">٢٤ ساعة</a><a href="#products">المنتجات</a><a href="#services">خدماتنا</a><a href="#" onclick="openInq();return false">استفسار</a><a href="#contact">تواصل معنا</a></nav>
+<nav><a class="pill" href="#hours">٢٤ ساعة</a><a href="#products">المنتجات</a><a href="#" onclick="openWz();return false">⚖️ تخسيس وزيادة وزن</a><a href="#services">خدماتنا</a><a href="#" onclick="openInq();return false">استفسار</a><a href="#contact">تواصل معنا</a></nav>
 <section class="hero"><div><div class="lg"><img alt="صيدلية خضير Dr. Mohamed" src="4-logo.png"></div><br><span class="badge">24H Service · مفتوحة ٢٤ ساعة</span><p class="slogan">نهتم بصحتك أنت الأهم</p><p>توصيل الدواء للمنازل · سهواج، أشمون، المنوفية</p></div>
 <div class="btns"><a class="btn" href="tel:+201021816464">اتصل الآن</a><a class="btn" href="#products">تسوق الآن</a><a class="btn o" href="#" onclick="openInq();return false">اسأل الصيدلي</a></div></section>
 <main>
+<div class="wm" onclick="openWz()"><div class="e">⚖️</div><div><h3>برنامج تخسيس وزيادة وزن</h3><p>جاوب على أسئلة بسيطة والصيدلي يجهزلك خطة تناسبك</p></div><span class="go2">ابدأ الآن</span></div>
 <div class="sec" id="products"><h2>المنتجات</h2><span id="pc"></span></div>
 <div class="notice" id="pn"></div>
 <div id="cv" hidden><button class="bk" id="cvb">&rarr; كل الأقسام</button><b id="cvt"></b><div class="search cs"><input id="cq" placeholder="ابحث داخل القسم"><span>🔍</span></div></div>
@@ -145,8 +155,10 @@ body.act nav{display:none}body.act .sec{margin:10px 0 6px}.chips{scrollbar-width
 <input class="f" id="in" placeholder="الاسم"><input class="f" id="ip" placeholder="رقم الموبايل" inputmode="tel"><textarea class="f" id="im" rows="4" placeholder="اكتب سؤالك أو اسم الدواء (مثلاً: هل متوفر؟ بديل؟ الجرعة؟)"></textarea>
 <button class="go" onclick="sendInq()">إرسال الاستفسار على واتساب</button></div></div>
 
+<div class="ov" id="wz" onclick="if(event.target===this)closeWz()"><div class="sheet"><h2><span id="wzt">⚖️ برنامج الوزن</span> <button class="x" onclick="closeWz()">✕</button></h2><div class="wp"><i id="wpi"></i></div><div id="wzb"></div></div></div>
+
 <script src="3-products.js?v=9" defer></script>
 <script src="images.js?v=1" defer></script>
-<script src="2-app.js?v=14" defer></script>
+<script src="2-app.js?v=15" defer></script>
 
 </body></html>

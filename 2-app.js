@@ -97,7 +97,10 @@ function bmi(){const h=+wv("wh"),w=+wv("ww"),t=+wv("wt"),b=$("bmi");if(!b)return
  if(h>80&&w>10){const m=h/100,x=w/(m*m);let c=x<18.5?"نحافة":x<25?"وزن طبيعي":x<30?"زيادة وزن":"سمنة";let s="مؤشر كتلة الجسم الحالي: <b>"+x.toFixed(1)+"</b> ("+c+")";if(t>10)s+="<br>مؤشر الوزن المستهدف: <b>"+(t/(m*m)).toFixed(1)+"</b>";b.innerHTML=s;b.style.display="block"}else b.style.display="none"}
 function bmiTxt(){const d=WZ.d,h=+d.wh,w=+d.ww,t=+d.wt;if(!(h>80&&w>10))return "";const m=h/100;let s=(w/(m*m)).toFixed(1);return t>10?s+" (الحالي) / "+(t/(m*m)).toFixed(1)+" (المستهدف)":s}
 
-function planOf(){if(WZ.goal==="cond")return condPlan();const d=WZ.d,w=+d.ww,t=+d.wt,fem=d.wsx==="أنثى",dia=(d.chr||[]).indexOf("سكر")>=0;
+function planOf(){if(WZ.goal==="cond")return condPlan();const P=weightPlan(),cs=WZ.conds||[];if(!cs.length)return P;
+ const C=condPlan(true);if(cs.indexOf("kid")>=0){C.notes.unshift("اخترت هدف وزن مع حالة كلى: مش هنعرض خطة، والدكتور هيحدد كل حاجة في الزيارة.");return C}
+ P.title=P.title+" + نظام حسب الحالة";P.sum=P.sum+" | "+C.sum;P.notes=P.notes.concat(C.notes);P.meals=P.meals.concat(C.meals);C.tips.forEach(t=>{if(P.tips.indexOf(t)<0)P.tips.push(t)});P.conds=true;return P}
+function weightPlan(){const d=WZ.d,w=+d.ww,t=+d.wt,fem=d.wsx==="أنثى",dia=(d.chr||[]).indexOf("سكر")>=0||(WZ.conds||[]).indexOf("dia")>=0;
  const sweet=s=>/عسل|تمر|حلاوة|مفتتة|بلح/.test(s);const fl=arr=>dia?arr.filter(x=>!sweet(x)):arr;
  const P={dia,notes:[],meals:[],tips:[]};
  if(WZ.goal==="lose"){const diff=Math.max(0,w-t),wk=Math.max(1,Math.round(diff/0.75));const pr=diff>15?100:diff>7?120:150;
@@ -117,7 +120,7 @@ function planOf(){if(WZ.goal==="cond")return condPlan();const d=WZ.d,w=+d.ww,t=+
    {t:"🌙 العشا (٧ - ٨:٣٠ مساءً)",pre:"اختار واحدة:",o:fl(["لبن رايب كامل الدسم + موزة + عسل","أومليت بيضتين + جبنة + خضار + نص رغيف","تونة + زيت زيتون + نص رغيف + سلطة","شوربة عدس + جبنة + خضار + نص رغيف"]),opt:"قبل النوم (اختياري"+(gain>10?"، ويُفضّل":"")+"): لبن دافي"+(dia?"":" بعسل")+" أو زبدة فول سوداني"}];
   P.tips=["٥ - ٦ وجبات في اليوم","٢٫٥ - ٣ لتر مية","نوم ٧ - ٨ ساعات","تمارين مقاومة","ابعد عن الأكل المصنّع والمشروبات الغازية"];}
  if(dia)P.notes.push("لأنك اخترت السكر، شلنا العسل والتمر والحلويات من الخيارات، والدكتور هيحدد الأنسب لحالتك.");
- if((d.chr||[]).some(x=>x!=="لا يوجد")||d.preg&&d.preg!=="لا")P.notes.push("عندك حالة صحية أو حمل/رضاعة: لازم الدكتور يراجع الخطة قبل ما تبدأ.");
+ if((d.chr||[]).some(x=>x!=="لا يوجد")||(WZ.conds||[]).length||d.preg&&d.preg!=="لا")P.notes.push("عندك حالة صحية أو حمل/رضاعة: لازم الدكتور يراجع الخطة قبل ما تبدأ.");
  return P}
 function planHTML(){const P=planOf();let h='<div class="pl"><h3>'+P.title+' مقترحة ليك</h3>'+P.notes.map(n=>'<p class="pn2">'+n+'</p>').join("");
  P.meals.forEach(m=>{h+='<div class="pm2"><b>'+m.t+'</b>'+(m.pre?'<small>'+m.pre+'</small>':'')+'<ul>'+m.o.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+(m.opt?'<small>'+m.opt+'</small>':'')+'</div>'});
@@ -166,7 +169,7 @@ const CONDS=[
  tips:["ماتنامش بعد الأكل مباشرة وارفع راس السرير","نزّل الوزن لو فيه زيادة","لو الأعراض مستمرة أو في صعوبة بلع أو نزول وزن، راجع الدكتور"],w:1},
 {id:"kid",n:"الكلى (مراجعة الدكتور فقط)",e:"🧪",review:true,intro:"",eat:[],limit:[],day:[],tips:[],w:0}];
 const CNOTE="الخطة عامة وليست علاجًا ومفيهاش أي أدوية أو مكملات. الدكتور هو اللي يثبّتها ويعدّلها في الزيارة.";
-function condPlan(){const d=WZ.d,sel=(WZ.conds||[]).map(i=>CONDS.find(c=>c.id===i)).filter(Boolean);
+function condPlan(comb){const d=WZ.d,sel=(WZ.conds||[]).map(i=>CONDS.find(c=>c.id===i)).filter(Boolean);
  const P={dia:false,notes:[],meals:[],tips:[],title:"نظام غذائي حسب الحالة",sum:""};
  const ids=sel.map(c=>c.id),dia=ids.indexOf("dia")>=0,gout=ids.indexOf("gout")>=0,chol=ids.indexOf("chol")>=0,kid=ids.indexOf("kid")>=0;
  P.sum="الحالات المختارة: "+sel.map(c=>c.n.replace(" (مراجعة الدكتور فقط)","")).join("، ");
@@ -174,7 +177,7 @@ function condPlan(){const d=WZ.d,sel=(WZ.conds||[]).map(i=>CONDS.find(c=>c.id===
  if(kid){P.notes.push("التغذية مع أمراض الكلى بتتحدد بالتحاليل (البوتاسيوم والفوسفور والسوائل) ومفيش نظام عام آمن. مش هنعرض خطة غذائية، والدكتور هيراجع حالتك ويحدد النظام في الزيارة.");return P}
  if(d.preg&&d.preg!=="لا")P.notes.push("حمل أو رضاعة: لازم الدكتور يراجع أي نظام غذائي قبل ما تبدأ.");
  if(+d.wa&&(+d.wa<18||+d.wa>65))P.notes.push("السن ده محتاج مراجعة الدكتور للنظام قبل البدء.");
- if(bm>=25&&sel.some(c=>c.w))P.notes.push("وزنك أعلى من الطبيعي (BMI "+bm.toFixed(1)+")، ونزول الوزن التدريجي بيفيد حالتك. الدكتور هيحدد الهدف المناسب.");
+ if(!comb&&bm>=25&&sel.some(c=>c.w))P.notes.push("وزنك أعلى من الطبيعي (BMI "+bm.toFixed(1)+")، ونزول الوزن التدريجي بيفيد حالتك. الدكتور هيحدد الهدف المناسب.");
  if(d.wal)P.notes.push("حساسية: "+d.wal+". شيل أي صنف بتتحسس منه من الخطة.");
  if(d.wdis)P.notes.push("أكل مش بتحبه: "+d.wdis+". بدّله بصنف قريب منه.");
  if(gout&&ids.indexOf("anem")>=0)P.notes.push("لأن عندك نقرس، شلنا الكبدة والكلاوي من أكل الأنيميا، والدكتور هيحدد البديل.");
@@ -184,32 +187,35 @@ function condPlan(){const d=WZ.d,sel=(WZ.conds||[]).map(i=>CONDS.find(c=>c.id===
  const many=sel.length>2;
  sel.forEach(c=>{const pre=sel.length>1?c.n+" - ":"";if(c.intro)P.notes.push("الهدف مع "+c.n+": "+c.intro.replace(/^الهدف: /,""));
   P.meals.push({t:pre+"كُل",o:fl(c.eat,c)});P.meals.push({t:pre+"قلل أو تجنب",o:fl(c.limit,c)});
-  if(!many)P.meals.push({t:pre+"نموذج يوم",o:fl(c.day,c)});
+  if(!many&&!comb)P.meals.push({t:pre+"نموذج يوم",o:fl(c.day,c)});
   c.tips.forEach(t=>{if(P.tips.indexOf(t)<0)P.tips.push(t)})});
  return P}
 let CZ=0;
 function togC(id){const a=WZ.conds=WZ.conds||[],i=a.indexOf(id);if(i>=0)a.splice(i,1);else{if(id==="kid"){WZ.conds=["kid"]}else{if(a.indexOf("kid")>=0)a.splice(a.indexOf("kid"),1);if(a.length>=3){alert("اختار لحد ٣ حالات");return}a.push(id)}}wview()}
 function condPick(){const a=WZ.conds||[];return '<p style="color:var(--m);font-size:14px;margin-bottom:10px">اختار حالتك (لحد ٣). هنجهزلك نظام غذائي عام بالأكل المصري، والدكتور يثبّته معاك في الزيارة.</p><div class="wc">'+CONDS.map(c=>'<label class="'+(a.indexOf(c.id)>=0?"on":"")+'" style="font-size:15px;padding:10px 14px" onclick="togC(\''+c.id+'\')">'+c.e+" "+c.n+'</label>').join("")+'</div><div class="wnav"><button class="go" onclick="wgo(1)">التالي</button></div>'}
-function openCz(){WZ.goal="cond";WZ.step=0;WZ.conds=WZ.conds||[];wview();$("wz").classList.add("show")}
+function step0(){const a=WZ.conds||[],g=WZ.goal;const B=(k,e,t)=>'<button class="wb '+(g===k?"on":"")+'" onclick="WZ.goal=\''+k+'\';wview()"><span>'+e+'</span>'+t+'</button>';
+ return '<p style="color:var(--m);font-size:14px;margin-bottom:10px">جاوب على كام سؤال ونجهزلك خطة غذائية واحدة بالأكل المصري، والدكتور يثبّتها معاك في الزيارة.</p><label class="wl">١) هدفك من الوزن</label><div class="wg">'+B("lose","🏃","تخسيس")+B("gain","💪","زيادة وزن")+B("cond","🥗","بدون هدف وزن")+'</div><label class="wl" style="margin-top:14px">٢) عندك حالة صحية؟ <small>(اختياري، لحد ٣)</small></label><div class="wc">'+CONDS.map(c=>'<label class="'+(a.indexOf(c.id)>=0?"on":"")+'" style="font-size:15px;padding:10px 14px" onclick="togC(\''+c.id+'\')">'+c.e+" "+c.n+'</label>').join("")+'</div><div class="wnav"><button class="go" onclick="wgo(1)">التالي</button></div>'}
+function openCz(){openWz()}
 function cmsg(){const d=WZ.d,L=[],add=(k,v)=>{if(v&&String(v).length)L.push("• "+k+": "+v)};const P=condPlan();
  L.push("طلب نظام غذائي حسب الحالة من موقع "+PHARMACY);L.push("");L.push("*الحالات*");L.push("• "+P.sum.replace("الحالات المختارة: ",""));L.push("");
  L.push("*البيانات الأساسية*");add("الاسم",d.wn);add("السن",d.wa);add("النوع",d.wsx);if(d.wh)add("الطول",d.wh+" سم");if(d.ww)add("الوزن",d.ww+" كجم");add("مؤشر كتلة الجسم (BMI)",bmiTxt());L.push("");
  L.push("*تفاصيل*");add("حساسية",d.wal||"لا يوجد");add("أدوية حالية",d.wmed||"لا يوجد");if(d.wsx==="أنثى")add("حمل / رضاعة",d.preg);add("أكل مش بيحبه",d.wdis);add("مستوى النشاط",d.act);L.push("");
  L.push("*طلب حجز زيارة*");const dt=d.wvd?new Date(d.wvd+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}):"";add("اليوم المطلوب",dt+(d.wvd?" ("+d.wvd+")":""));add("الوقت",d.wvt);add("ملاحظات",d.wtm);L.push("");
  L.push("برجاء تأكيد ميعاد الزيارة، والدكتور يثبّت النظام المناسب لحالتي. شكرًا.");return L.join("\n")}
+function cn(){return (WZ.conds||[]).map(i=>(CONDS.find(c=>c.id===i)||{}).n).filter(Boolean).map(x=>x.replace(" (مراجعة الدكتور فقط)",""))}
 function wmsg(){if(WZ.goal==="cond")return cmsg();const d=WZ.d,L=[];const add=(k,v)=>{if(v&&String(v).length)L.push("• "+k+": "+v)};
  L.push("طلب برنامج "+(WZ.goal==="lose"?"تخسيس (إنقاص وزن)":"زيادة وزن")+" من موقع "+PHARMACY);L.push("");
  L.push("*البيانات الأساسية*");add("الاسم",d.wn);add("السن",d.wa);add("النوع",d.wsx);add("الطول",d.wh+" سم");add("الوزن الحالي",d.ww+" كجم");add("الوزن المستهدف",d.wt?d.wt+" كجم":"");add("مؤشر كتلة الجسم (BMI)",bmiTxt());L.push("");
- L.push("*الحالة الصحية*");const ch=(d.chr||[]).filter(x=>x!=="لا يوجد").concat(d.wch2?[d.wch2]:[]);add("أمراض مزمنة",ch.length?ch.join("، "):((d.chr||[]).length?"لا يوجد":"غير محدد"));add("حساسية",d.wal||"لا يوجد");add("أدوية حالية",d.wmed||"لا يوجد");if(d.wsx==="أنثى")add("حمل / رضاعة",d.preg);add("عمليات سابقة",d.wsur||"لا يوجد");add("متابع مع دكتور",d.doc);L.push("");
+ L.push("*الحالة الصحية*");const ch=cn().concat(d.wch2?[d.wch2]:[]);add("حالات صحية / أمراض",ch.length?ch.join("، "):"لا يوجد");add("حساسية",d.wal||"لا يوجد");add("أدوية حالية",d.wmed||"لا يوجد");if(d.wsx==="أنثى")add("حمل / رضاعة",d.preg);add("عمليات سابقة",d.wsur||"لا يوجد");add("متابع مع دكتور",d.doc);L.push("");
  L.push("*نمط الحياة*");add("مستوى النشاط",d.act);add("عدد الوجبات في اليوم",d.wml);add("أكل مش بيحبه",d.wdis);add("محاولات سابقة",d.wprev);add("تغيّر الوزن آخر ٣ شهور",d.chg3);add("مكملات جرّبها",d.wsup);L.push("");
  L.push("*الهدف*");add("المدة المطلوبة",d.tf);L.push("");L.push("*طلب حجز زيارة*");const dt=d.wvd?new Date(d.wvd+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}):"";add("اليوم المطلوب",dt+(d.wvd?" ("+d.wvd+")":""));add("الوقت",d.wvt);add("ملاحظات",d.wtm);L.push("");L.push("*الخطة اللي ظهرتلي في الموقع*");L.push("• "+planOf().sum);L.push("");L.push("برجاء تأكيد ميعاد الزيارة، والدكتور يثبّت الخطة المناسبة لحالتي. شكرًا.");return L.join("\n")}
 function wview(){const s=WZ.step;let h="";
  const SQ=WZ.goal==="cond"?[0,1,7,5,6]:[0,1,2,3,4,5,6],ix=SQ.indexOf(s);$("wpi").style.width=(ix/(SQ.length-1)*100)+"%";
- if(s===0&&WZ.goal==="cond")h=condPick();
- if(s===0&&WZ.goal!=="cond")h='<p style="color:var(--m);font-size:14px;margin-bottom:12px">اختار هدفك وجاوب على كام سؤال. الصيدلي هيراجع حالتك ويجهزلك خطة مناسبة.</p><div class="wg"><button class="wb '+(WZ.goal==="lose"?"on":"")+'" onclick="WZ.goal=\'lose\';wgo(1)"><span>🏃</span>تخسيس</button><button class="wb '+(WZ.goal==="gain"?"on":"")+'" onclick="WZ.goal=\'gain\';wgo(1)"><span>💪</span>زيادة وزن</button></div>';
+ if(s===0)h=step0();
+ if(false)h='<p style="color:var(--m);font-size:14px;margin-bottom:12px">اختار هدفك وجاوب على كام سؤال. الصيدلي هيراجع حالتك ويجهزلك خطة مناسبة.</p><div class="wg"><button class="wb '+(WZ.goal==="lose"?"on":"")+'" onclick="WZ.goal=\'lose\';wgo(1)"><span>🏃</span>تخسيس</button><button class="wb '+(WZ.goal==="gain"?"on":"")+'" onclick="WZ.goal=\'gain\';wgo(1)"><span>💪</span>زيادة وزن</button></div>';
  if(s===1)h='<label class="wl">الاسم</label><input class="f" id="wn" placeholder="الاسم بالكامل"><div class="wr"><div><label class="wl">السن</label><input class="f" id="wa" inputmode="numeric" placeholder="سنة"></div></div><label class="wl">النوع</label>'+WRAD("wsx",["ذكر","أنثى"])+'<div class="wr"><div><label class="wl">الطول <small>(سم)</small></label><input class="f" id="wh" inputmode="numeric" oninput="bmi()"></div><div><label class="wl">الوزن الحالي <small>(كجم)</small></label><input class="f" id="ww" inputmode="decimal" oninput="bmi()"></div></div><label class="wl">الوزن المستهدف <small>(كجم)</small></label><input class="f" id="wt" inputmode="decimal" oninput="bmi()"><div class="bmi" id="bmi"></div>';
  if(s===7)h='<label class="wl">حساسية <small>(أكل أو أدوية)</small></label><input class="f" id="wal" placeholder="لا يوجد / اكتب النوع"><label class="wl">أدوية بتاخدها حاليًا <small>(عشان الدكتور يعرف)</small></label><input class="f" id="wmed" placeholder="لا يوجد / اكتب الأسماء"><div id="wpgw">'+(WZ.d.wsx==="أنثى"?'<label class="wl">حمل أو رضاعة؟</label>'+WRAD("wpg",["لا","حامل","مرضعة"]):'')+'</div><label class="wl">أكل مش بتحبه</label><input class="f" id="wdis" placeholder="اختياري"><label class="wl">مستوى النشاط</label>'+WRAD("wact",["قليل (مكتبي)","متوسط","عالي (رياضة)"]);
- if(s===2)h='<label class="wl">أمراض مزمنة <small>(اختار الموجود)</small></label>'+WSEC("wch",CH)+'<input class="f" id="wch2" placeholder="أمراض أخرى (اختياري)"><label class="wl">حساسية <small>(أكل أو أدوية)</small></label><input class="f" id="wal" placeholder="لا يوجد / اكتب النوع"><label class="wl">أدوية بتاخدها حاليًا</label><input class="f" id="wmed" placeholder="لا يوجد / اكتب الأسماء"><div id="wpgw">'+(WZ.d.wsx==="أنثى"?'<label class="wl">حمل أو رضاعة؟</label>'+WRAD("wpg",["لا","حامل","مرضعة"]):'')+'</div><label class="wl">عمليات جراحية سابقة</label><input class="f" id="wsur" placeholder="لا يوجد / اكتب النوع"><label class="wl">متابع مع دكتور بخصوص الوزن؟</label>'+WRAD("wdoc",["نعم","لا"]);
+ if(s===2)h='<label class="wl">أمراض أخرى <small>(غير اللي اخترتها)</small></label><input class="f" id="wch2" placeholder="اختياري"><label class="wl">حساسية <small>(أكل أو أدوية)</small></label><input class="f" id="wal" placeholder="لا يوجد / اكتب النوع"><label class="wl">أدوية بتاخدها حاليًا</label><input class="f" id="wmed" placeholder="لا يوجد / اكتب الأسماء"><div id="wpgw">'+(WZ.d.wsx==="أنثى"?'<label class="wl">حمل أو رضاعة؟</label>'+WRAD("wpg",["لا","حامل","مرضعة"]):'')+'</div><label class="wl">عمليات جراحية سابقة</label><input class="f" id="wsur" placeholder="لا يوجد / اكتب النوع"><label class="wl">متابع مع دكتور بخصوص الوزن؟</label>'+WRAD("wdoc",["نعم","لا"]);
  if(s===3)h='<label class="wl">مستوى النشاط</label>'+WRAD("wact",["قليل (مكتبي)","متوسط","عالي (رياضة)"])+'<label class="wl">عدد الوجبات في اليوم</label><input class="f" id="wml" inputmode="numeric" placeholder="مثلاً 3"><label class="wl">أكل مش بتحبه</label><input class="f" id="wdis" placeholder="اختياري"><label class="wl">محاولات سابقة</label><input class="f" id="wprev" placeholder="رجيم أو علاج جرّبته قبل كده (اختياري)"><label class="wl">تغيّر وزنك آخر ٣ شهور</label>'+WRAD("wc3",["زاد","نقص","ثابت"])+'<label class="wl">مكملات جرّبتها</label><input class="f" id="wsup" placeholder="اختياري">';
  if(s===4)h='<label class="wl">المدة اللي عايز توصل فيها لهدفك</label>'+WRAD("wtf",["شهر","٣ شهور","٦ شهور","أكتر من كده"]);
  if(s===5)h='<p style="font-size:14px;color:var(--m);margin-bottom:6px">احجز ميعاد زيارة في الصيدلية. الدكتور هيراجع حالتك ويثبّت الخطة معاك وقت الزيارة.</p><label class="wl">يوم الزيارة المناسب</label><input class="f" id="wvd" type="date" min="'+new Date().toISOString().slice(0,10)+'"><label class="wl">الوقت المناسب</label>'+WRAD("wvt",["صباحًا","ظهرًا","عصرًا","مساءً"])+'<label class="wl">ملاحظات على الميعاد <small>(اختياري)</small></label><input class="f" id="wtm" placeholder="مثلاً: بعد الساعة ٥ العصر">';
@@ -217,13 +223,13 @@ function wview(){const s=WZ.step;let h="";
  h+='<div class="dis">⚠️ المعلومات هنا عامة وليست علاجًا. الخطة بتتحدد بعد ما الصيدلي أو الدكتور يراجع حالتك. لو عندك مرض مزمن أو حامل أو مرضعة، لازم المراجعة قبل أي برنامج.</div>';
  if(s>0)h+=(s===6?'<button class="go" style="background:#fff;border:2px solid var(--d);color:var(--d)" onclick="wpdf()">① مشاركة / تنزيل ورقة PDF</button><p style="font-size:12px;color:var(--m);margin:6px 2px">الورقة فيها بياناتك والخطة في صفحة واحدة. ابعتها للصيدلية في المحادثة (اختار واتساب أو ارفقها بالمشبك) عشان تتطبع في الزيارة.</p>':'')+'<div class="wnav"><button class="bk" onclick="wgo(-1)">رجوع</button><button class="go" onclick="'+(s===6?'wsend()':'wgo(1)')+'">'+(s===6?'② إرسال البيانات وحجز الزيارة على واتساب':'التالي')+'</button></div>';
  if(WZ.goal==="cond")h=h.replace('<label class="wl">الوزن المستهدف <small>(كجم)</small></label><input class="f" id="wt" inputmode="decimal" oninput="bmi()">',"");
- $("wzb").innerHTML=h;$("wzt").textContent=(WZ.goal==="cond"?"🩺 نظام حسب الحالة":WZ.goal==="gain"?"💪 زيادة وزن":WZ.goal==="lose"?"🏃 تخسيس":"⚖️ برنامج الوزن")+(s?" · "+ix+"/"+(SQ.length-1):"");
+ $("wzb").innerHTML=h;$("wzt").textContent=("🥗 برنامجك الغذائي")+(s?" · "+ix+"/"+(SQ.length-1):"");
  if(s>0&&s<6||s===7)wrestore();if(s===6)$("wpre").textContent=wmsg();
  document.querySelectorAll("#wzb .wc input").forEach(i=>i.onchange=()=>{const w=i.closest(".wc");if(i.type==="radio")w.querySelectorAll("label").forEach(l=>l.classList.remove("on"));if(i.id!==undefined&&w.id==="wch"&&i.value==="لا يوجد"&&i.checked)w.querySelectorAll("input").forEach(x=>{if(x!==i)x.checked=false});if(w.id==="wch"&&i.value!=="لا يوجد"&&i.checked){const n=w.querySelector('input[value="لا يوجد"]');if(n)n.checked=false}w.querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));if(w.id==="wsx"){WZ.d.wsx=i.value}});
  $("wz").querySelector(".sheet").scrollTop=0}
 function wgo(n){
- if(n>0&&WZ.step===0&&WZ.goal==="cond"&&!(WZ.conds||[]).length){alert("اختار حالة واحدة على الأقل");return}
- if(n>0&&WZ.step===0&&!WZ.goal)return;
+ if(n>0&&WZ.step===0&&!WZ.goal){alert("اختار هدفك من الوزن (أو بدون هدف وزن)");return}
+ if(n>0&&WZ.step===0&&WZ.goal==="cond"&&!(WZ.conds||[]).length){alert("لو مفيش هدف وزن، اختار حالة صحية واحدة على الأقل");return}
  wsave();
  if(n>0&&WZ.step===1&&WZ.goal==="cond"){const d=WZ.d;if(!d.wn||!d.wa||!d.wsx){alert("من فضلك اكتب الاسم والسن والنوع");return}}
  if(n>0&&WZ.step===1&&WZ.goal!=="cond"){const d=WZ.d;if(!d.wn||!d.wa||!d.wsx||!(+d.wh>80)||!(+d.ww>10)){alert("من فضلك اكتب الاسم والسن والنوع والطول والوزن الحالي");return}}
@@ -231,14 +237,14 @@ function wgo(n){
  if(n>0&&WZ.step===4&&!WZ.d.tf){alert("اختار المدة المطلوبة");return}
  if(n>0&&WZ.step===5&&(!WZ.d.wvd||!WZ.d.wvt)){alert("اختار يوم ووقت الزيارة");return}
  const SQ=WZ.goal==="cond"?[0,1,7,5,6]:[0,1,2,3,4,5,6];WZ.step=SQ[Math.max(0,Math.min(SQ.length-1,SQ.indexOf(WZ.step)+n))];wview()}
-function openWz(){if(WZ.goal==="cond")WZ.goal="";WZ.step=0;wview();$("wz").classList.add("show")}
+function openWz(){WZ.step=0;wview();$("wz").classList.add("show")}
 function closeWz(){wsave();$("wz").classList.remove("show")}
 
 /* ===== ورقة PDF (صفحة A4 واحدة) تتولد في الجهاز، مفيش رفع ولا تخزين ===== */
-function sheetData(){const d=WZ.d,P=planOf(),cd=WZ.goal==="cond",goal=cd?"نظام غذائي حسب الحالة":WZ.goal==="lose"?"تخسيس (إنقاص وزن)":"زيادة وزن";
- const ch=(d.chr||[]).filter(x=>x!=="لا يوجد").concat(d.wch2?[d.wch2]:[]);
+function sheetData(){const d=WZ.d,P=planOf(),cd=WZ.goal==="cond",goal=cd?"نظام غذائي حسب الحالة":(WZ.goal==="lose"?"تخسيس (إنقاص وزن)":"زيادة وزن")+((WZ.conds||[]).length?" + نظام حسب الحالة":"");
+ const ch=cn().concat(d.wch2?[d.wch2]:[]);
  const dt=d.wvd?new Date(d.wvd+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
- const rows=cd?[["الاسم",d.wn],["السن",d.wa],["النوع",d.wsx],["الحالات",P.sum.replace("الحالات المختارة: ","")],["الطول",d.wh?d.wh+" سم":""],["الوزن",d.ww?d.ww+" كجم":""],["مؤشر كتلة الجسم",bmiTxt()],["حساسية",d.wal||"لا يوجد"],["أدوية حالية",d.wmed||"لا يوجد"]].filter(r=>r[1]):[["الاسم",d.wn],["السن",d.wa],["النوع",d.wsx],["الهدف",goal],["الطول",d.wh+" سم"],["الوزن الحالي",d.ww+" كجم"],["الوزن المستهدف",d.wt+" كجم"],["مؤشر كتلة الجسم",bmiTxt()],["أمراض مزمنة",ch.length?ch.join("، "):"لا يوجد"],["حساسية",d.wal||"لا يوجد"],["أدوية حالية",d.wmed||"لا يوجد"]].concat(cd?[]:[["عمليات سابقة",d.wsur||"لا يوجد"]]);
+ const rows=cd?[["الاسم",d.wn],["السن",d.wa],["النوع",d.wsx],["الحالات",P.sum.replace("الحالات المختارة: ","")],["الطول",d.wh?d.wh+" سم":""],["الوزن",d.ww?d.ww+" كجم":""],["مؤشر كتلة الجسم",bmiTxt()],["حساسية",d.wal||"لا يوجد"],["أدوية حالية",d.wmed||"لا يوجد"]].filter(r=>r[1]):[["الاسم",d.wn],["السن",d.wa],["النوع",d.wsx],["الهدف",goal],["الطول",d.wh+" سم"],["الوزن الحالي",d.ww+" كجم"],["الوزن المستهدف",d.wt+" كجم"],["مؤشر كتلة الجسم",bmiTxt()],["حالات صحية",ch.length?ch.join("، "):"لا يوجد"],["حساسية",d.wal||"لا يوجد"],["أدوية حالية",d.wmed||"لا يوجد"]].concat(cd?[]:[["عمليات سابقة",d.wsur||"لا يوجد"]]);
  if(d.wsx==="أنثى"&&d.preg)rows.push(["حمل / رضاعة",d.preg]);
  [["متابع مع دكتور",d.doc],["مستوى النشاط",d.act],["وجبات في اليوم",d.wml],["أكل مش بيحبه",d.wdis],["محاولات سابقة",d.wprev],["تغيّر الوزن ٣ شهور",d.chg3],["مكملات جرّبها",d.wsup],["المدة المطلوبة",d.tf],["ميعاد الزيارة",(dt+" - "+(d.wvt||"")).trim()],["ملاحظات الميعاد",d.wtm]].forEach(r=>{if(r[1])rows.push(r)});
  return{rows,P,goal}}
@@ -270,7 +276,7 @@ function drawSheet(sc){const W=1240,H=1754,c=document.createElement("canvas");c.
  for(let k=0;k<5;k++){x.fillStyle="#5f7380";x.font="700 22px "+F;x.textAlign="center";x.fillText(String(k+1),R-35,ty+44+k*rh+18);x.textAlign="right"}
  x.fillStyle="#6b5200";x.font="600 20px "+F;wrap("الخطة عامة وليست علاجًا، ومفيهاش أي أدوية أو مكملات. الدكتور هو اللي يثبّتها ويعدّلها حسب حالة العميل في الزيارة.",CW,"600 20px "+F).forEach((l,j)=>x.fillText(l,R,H-70+j*28));
  return{c,y,limit:ty-50}}
-function buildSheet(){let sc=1,r;for(;sc>0.5;sc-=0.04){r=drawSheet(sc);if(r.y<=r.limit)break}return r.c}
+function buildSheet(){let sc=1,r;for(;sc>0.4;sc-=0.03){r=drawSheet(sc);if(r.y<=r.limit)break}return r.c}
 function pdfFromCanvas(c){const j=atob(c.toDataURL("image/jpeg",0.92).split(",")[1]),jb=new Uint8Array(j.length);for(let i=0;i<j.length;i++)jb[i]=j.charCodeAt(i);
  const enc=s=>new TextEncoder().encode(s),parts=[],offs=[];let len=0;const push=b=>{parts.push(b);len+=b.length};
  push(enc("%PDF-1.4\n"));const obj=(n,body)=>{offs[n]=len;push(enc(n+" 0 obj\n"));push(typeof body==="string"?enc(body):body);push(enc("\nendobj\n"))};

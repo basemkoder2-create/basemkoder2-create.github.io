@@ -165,7 +165,8 @@ function drawSheet(sc){const W=1240,H=1754,c=document.createElement("canvas");c.
  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.direction="rtl";x.textAlign="right";x.textBaseline="top";
  const F="'Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif",S=sheetData(),R=W-50,L=50,CW=R-L;
  x.fillStyle="#87ceeb";x.fillRect(0,0,W,120);x.fillStyle="#224696";x.font="800 40px "+F;x.fillText("صيدلية د. محمد خضير",R,22);x.font="600 24px "+F;x.fillText("ورقة العميل: برنامج "+S.goal,R,74);
- x.textAlign="left";x.direction="ltr";x.font="600 22px "+F;x.fillText(new Date().toLocaleDateString("ar-EG"),L,46);x.textAlign="right";x.direction="rtl";
+ if(window.WLOGO&&WLOGO.complete&&WLOGO.naturalWidth){try{x.fillStyle="#fff";x.fillRect(L,14,230,92);const k=Math.min(210/WLOGO.naturalWidth,80/WLOGO.naturalHeight);x.drawImage(WLOGO,L+10+(210-WLOGO.naturalWidth*k)/2,20+(80-WLOGO.naturalHeight*k)/2,WLOGO.naturalWidth*k,WLOGO.naturalHeight*k)}catch(e){}}
+ x.textAlign="left";x.direction="ltr";x.font="600 22px "+F;x.fillText(new Date().toLocaleDateString("ar-EG"),L+250,46);x.textAlign="right";x.direction="rtl";
  let y=140;const fs=Math.round(24*sc),lh=Math.round(fs*1.5);
  const wrap=(t,w,font)=>{x.font=font;const ws=String(t).split(/\s+/),out=[];let cur="";for(const q of ws){const t2=cur?cur+" "+q:q;if(x.measureText(t2).width>w&&cur){out.push(cur);cur=q}else cur=t2}if(cur)out.push(cur);return out};
  const head=(t)=>{x.fillStyle="#224696";x.fillRect(L,y,CW,Math.round(38*sc));x.fillStyle="#fff";x.font="800 "+Math.round(24*sc)+"px "+F;x.fillText(t,R-12,y+Math.round(5*sc));y+=Math.round(46*sc)};
@@ -192,7 +193,7 @@ function pdfFromCanvas(c){const j=atob(c.toDataURL("image/jpeg",0.92).split(",")
  const cs="q 595 0 0 842 0 0 cm /Im0 Do Q";obj(5,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");
  const xr=len;let t="xref\n0 6\n0000000000 65535 f \n";for(let n=1;n<=5;n++)t+=String(offs[n]).padStart(10,"0")+" 00000 n \n";push(enc(t+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF"));
  return new Blob(parts,{type:"application/pdf"})}
-let WPDF=null;
+let WPDF=null;window.WLOGO=new Image();WLOGO.src="4-logo.png";
 function wfile(){const nm="ورقة-"+(WZ.d.wn||"عميل").replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g,"").trim().replace(/\s+/g,"-")+".pdf";return new File([WPDF],nm,{type:"application/pdf"})}
 async function wpdf(){try{WPDF=pdfFromCanvas(buildSheet())}catch(e){alert("تعذر تجهيز ملف PDF على الجهاز ده. ابعت الرسالة النصية وهي فيها كل البيانات.");return}
  const f=wfile();

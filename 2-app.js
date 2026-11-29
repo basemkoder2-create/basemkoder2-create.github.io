@@ -179,10 +179,16 @@ function drawSheet(sc){const W=1240,H=1754,c=document.createElement("canvas");c.
  P.meals.forEach(m=>{const t=m.t.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"").trim();x.fillStyle="#224696";x.font="800 "+fs+"px "+F;x.fillText(t+(m.pre?" ("+m.pre.replace(/[:：]$/,"")+")":""),R-6,y);y+=lh;
   const txt=m.o.map(o=>"• "+o).join("   ");wrap(txt+(m.opt?"   • "+m.opt:""),CW-30,"500 "+Math.round(fs*0.95)+"px "+F).forEach(l=>{x.fillStyle="#1d2b36";x.font="500 "+Math.round(fs*0.95)+"px "+F;x.fillText(l,R-22,y);y+=lh});y+=4});
  x.fillStyle="#224696";x.font="800 "+fs+"px "+F;x.fillText("نصايح",R-6,y);y+=lh;wrap(P.tips.map(t=>"• "+t).join("   "),CW-30,"500 "+Math.round(fs*0.95)+"px "+F).forEach(l=>{x.fillStyle="#1d2b36";x.font="500 "+Math.round(fs*0.95)+"px "+F;x.fillText(l,R-22,y);y+=lh});
- y+=8;const bh=190;
- x.strokeStyle="#87ceeb";x.lineWidth=3;x.strokeRect(L,H-bh-90,CW,bh);x.fillStyle="#224696";x.font="800 "+Math.round(22*sc)+"px "+F;x.fillText("ملاحظات الدكتور وتعديل الخطة",R-12,H-bh-80);
+ y+=8;const rh=62,th=44+rh*5,ty=H-th-96;
+ x.fillStyle="#224696";x.font="800 "+Math.round(22*sc)+"px "+F;x.fillText("متابعة الزيارات (يكتبها الدكتور)",R-6,ty-34);
+ const cols=[["م",70],["التاريخ",250],["الوزن",220],["العلاج / التوجيهات",CW-540]];let cx=R;
+ x.strokeStyle="#224696";x.lineWidth=2;x.fillStyle="#eaf6fd";x.fillRect(L,ty,CW,44);
+ cols.forEach(cl=>{x.fillStyle="#224696";x.font="800 22px "+F;x.textAlign="center";x.fillText(cl[0],cx-cl[1]/2,ty+9);x.textAlign="right";x.beginPath();x.moveTo(cx-cl[1],ty);x.lineTo(cx-cl[1],ty+th);x.stroke();cx-=cl[1]});
+ x.beginPath();x.moveTo(R,ty);x.lineTo(R,ty+th);x.stroke();x.strokeRect(L,ty,CW,th);
+ for(let k=0;k<=5;k++){x.beginPath();x.moveTo(L,ty+44+k*rh);x.lineTo(R,ty+44+k*rh);x.stroke()}
+ for(let k=0;k<5;k++){x.fillStyle="#5f7380";x.font="700 22px "+F;x.textAlign="center";x.fillText(String(k+1),R-35,ty+44+k*rh+18);x.textAlign="right"}
  x.fillStyle="#6b5200";x.font="600 20px "+F;wrap("الخطة عامة وليست علاجًا، ومفيهاش أي أدوية أو مكملات. الدكتور هو اللي يثبّتها ويعدّلها حسب حالة العميل في الزيارة.",CW,"600 20px "+F).forEach((l,j)=>x.fillText(l,R,H-70+j*28));
- return{c,y,limit:H-bh-100}}
+ return{c,y,limit:ty-50}}
 function buildSheet(){let sc=1,r;for(;sc>0.55;sc-=0.04){r=drawSheet(sc);if(r.y<=r.limit)break}return r.c}
 function pdfFromCanvas(c){const j=atob(c.toDataURL("image/jpeg",0.92).split(",")[1]),jb=new Uint8Array(j.length);for(let i=0;i<j.length;i++)jb[i]=j.charCodeAt(i);
  const enc=s=>new TextEncoder().encode(s),parts=[],offs=[];let len=0;const push=b=>{parts.push(b);len+=b.length};

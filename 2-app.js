@@ -137,7 +137,7 @@ function wview(){const s=WZ.step;let h="";
  if(s===5)h='<p style="font-size:14px;color:var(--m);margin-bottom:6px">احجز ميعاد زيارة في الصيدلية. الدكتور هيراجع حالتك ويثبّت الخطة معاك وقت الزيارة.</p><label class="wl">يوم الزيارة المناسب</label><input class="f" id="wvd" type="date" min="'+new Date().toISOString().slice(0,10)+'"><label class="wl">الوقت المناسب</label>'+WRAD("wvt",["صباحًا","ظهرًا","عصرًا","مساءً"])+'<label class="wl">ملاحظات على الميعاد <small>(اختياري)</small></label><input class="f" id="wtm" placeholder="مثلاً: بعد الساعة ٥ العصر">';
  if(s===6)h=planHTML()+'<p style="font-size:14px;color:var(--m);margin:14px 0 8px">دي الرسالة اللي هتتبعت للصيدلية على واتساب:</p><div class="pre" id="wpre"></div>';
  h+='<div class="dis">⚠️ المعلومات هنا عامة وليست علاجًا. الخطة بتتحدد بعد ما الصيدلي أو الدكتور يراجع حالتك. لو عندك مرض مزمن أو حامل أو مرضعة، لازم المراجعة قبل أي برنامج.</div>';
- if(s>0)h+='<div class="wnav"><button class="bk" onclick="wgo(-1)">رجوع</button><button class="go" onclick="'+(s===6?'wsend()':'wgo(1)')+'">'+(s===6?'إرسال وحجز الزيارة على واتساب':'التالي')+'</button></div>';
+ if(s>0)h+=(s===6?'<button class="go" style="background:#fff;border:2px solid var(--d);color:var(--d)" onclick="wpdf()">① مشاركة / تنزيل ورقة PDF</button><p style="font-size:12px;color:var(--m);margin:6px 2px">الورقة فيها بياناتك والخطة في صفحة واحدة. ابعتها للصيدلية في المحادثة (اختار واتساب أو ارفقها بالمشبك) عشان تتطبع في الزيارة.</p>':'')+'<div class="wnav"><button class="bk" onclick="wgo(-1)">رجوع</button><button class="go" onclick="'+(s===6?'wsend()':'wgo(1)')+'">'+(s===6?'② إرسال البيانات وحجز الزيارة على واتساب':'التالي')+'</button></div>';
  $("wzb").innerHTML=h;$("wzt").textContent=(WZ.goal==="gain"?"💪 زيادة وزن":WZ.goal==="lose"?"🏃 تخسيس":"⚖️ برنامج الوزن")+(s?" · "+s+"/"+(WN-1):"");
  if(s>0&&s<6)wrestore();if(s===6)$("wpre").textContent=wmsg();
  document.querySelectorAll("#wzb .wc input").forEach(i=>i.onchange=()=>{const w=i.closest(".wc");if(i.type==="radio")w.querySelectorAll("label").forEach(l=>l.classList.remove("on"));if(i.id!==undefined&&w.id==="wch"&&i.value==="لا يوجد"&&i.checked)w.querySelectorAll("input").forEach(x=>{if(x!==i)x.checked=false});if(w.id==="wch"&&i.value!=="لا يوجد"&&i.checked){const n=w.querySelector('input[value="لا يوجد"]');if(n)n.checked=false}w.querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));if(w.id==="wsx"){WZ.d.wsx=i.value}});
@@ -152,6 +152,53 @@ function wgo(n){
  WZ.step=Math.max(0,Math.min(WN-1,WZ.step+n));wview()}
 function openWz(){WZ.step=0;wview();$("wz").classList.add("show")}
 function closeWz(){wsave();$("wz").classList.remove("show")}
+
+/* ===== ورقة PDF (صفحة A4 واحدة) تتولد في الجهاز، مفيش رفع ولا تخزين ===== */
+function sheetData(){const d=WZ.d,P=planOf(),goal=WZ.goal==="lose"?"تخسيس (إنقاص وزن)":"زيادة وزن";
+ const ch=(d.chr||[]).filter(x=>x!=="لا يوجد").concat(d.wch2?[d.wch2]:[]);
+ const dt=d.wvd?new Date(d.wvd+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
+ const rows=[["الاسم",d.wn],["السن",d.wa],["النوع",d.wsx],["الهدف",goal],["الطول",d.wh+" سم"],["الوزن الحالي",d.ww+" كجم"],["الوزن المستهدف",d.wt+" كجم"],["مؤشر كتلة الجسم",bmiTxt()],["أمراض مزمنة",ch.length?ch.join("، "):"لا يوجد"],["حساسية",d.wal||"لا يوجد"],["أدوية حالية",d.wmed||"لا يوجد"],["عمليات سابقة",d.wsur||"لا يوجد"]];
+ if(d.wsx==="أنثى"&&d.preg)rows.push(["حمل / رضاعة",d.preg]);
+ [["متابع مع دكتور",d.doc],["مستوى النشاط",d.act],["وجبات في اليوم",d.wml],["أكل مش بيحبه",d.wdis],["محاولات سابقة",d.wprev],["تغيّر الوزن ٣ شهور",d.chg3],["مكملات جرّبها",d.wsup],["المدة المطلوبة",d.tf],["ميعاد الزيارة",(dt+" - "+(d.wvt||"")).trim()],["ملاحظات الميعاد",d.wtm]].forEach(r=>{if(r[1])rows.push(r)});
+ return{rows,P,goal}}
+function drawSheet(sc){const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,W,H);x.direction="rtl";x.textAlign="right";x.textBaseline="top";
+ const F="'Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif",S=sheetData(),R=W-50,L=50,CW=R-L;
+ x.fillStyle="#87ceeb";x.fillRect(0,0,W,120);x.fillStyle="#224696";x.font="800 40px "+F;x.fillText("صيدلية د. محمد خضير",R,22);x.font="600 24px "+F;x.fillText("ورقة العميل: برنامج "+S.goal,R,74);
+ x.textAlign="left";x.direction="ltr";x.font="600 22px "+F;x.fillText(new Date().toLocaleDateString("ar-EG"),L,46);x.textAlign="right";x.direction="rtl";
+ let y=140;const fs=Math.round(24*sc),lh=Math.round(fs*1.5);
+ const wrap=(t,w,font)=>{x.font=font;const ws=String(t).split(/\s+/),out=[];let cur="";for(const q of ws){const t2=cur?cur+" "+q:q;if(x.measureText(t2).width>w&&cur){out.push(cur);cur=q}else cur=t2}if(cur)out.push(cur);return out};
+ const head=(t)=>{x.fillStyle="#224696";x.fillRect(L,y,CW,Math.round(38*sc));x.fillStyle="#fff";x.font="800 "+Math.round(24*sc)+"px "+F;x.fillText(t,R-12,y+Math.round(5*sc));y+=Math.round(46*sc)};
+ head("بيانات العميل");
+ const cw=(CW-20)/2;
+ for(let i=0;i<S.rows.length;i+=2){const pair=[S.rows[i],S.rows[i+1]].filter(Boolean);let hmax=0;const cells=pair.map(r=>{const ls=wrap(r[0]+": "+r[1],cw-16,"600 "+fs+"px "+F);hmax=Math.max(hmax,ls.length);return ls});
+  const hh=hmax*lh+8;pair.forEach((r,k)=>{const cx=R-k*(cw+20);x.fillStyle="#f3f9fd";x.fillRect(cx-cw,y,cw,hh);x.fillStyle="#1d2b36";x.font="600 "+fs+"px "+F;cells[k].forEach((l,j)=>x.fillText(l,cx-8,y+4+j*lh))});y+=hh+6}
+ y+=10;head("الخطة الغذائية المقترحة (عامة)");
+ const P=S.P;x.fillStyle="#224696";x.font="700 "+fs+"px "+F;P.notes.forEach(n=>{wrap(n,CW-10,"600 "+Math.round(fs*0.92)+"px "+F).forEach(l=>{x.fillStyle="#5f7380";x.fillText(l,R-6,y);y+=lh});});y+=4;
+ P.meals.forEach(m=>{const t=m.t.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"").trim();x.fillStyle="#224696";x.font="800 "+fs+"px "+F;x.fillText(t+(m.pre?" ("+m.pre.replace(/[:：]$/,"")+")":""),R-6,y);y+=lh;
+  const txt=m.o.map(o=>"• "+o).join("   ");wrap(txt+(m.opt?"   • "+m.opt:""),CW-30,"500 "+Math.round(fs*0.95)+"px "+F).forEach(l=>{x.fillStyle="#1d2b36";x.font="500 "+Math.round(fs*0.95)+"px "+F;x.fillText(l,R-22,y);y+=lh});y+=4});
+ x.fillStyle="#224696";x.font="800 "+fs+"px "+F;x.fillText("نصايح",R-6,y);y+=lh;wrap(P.tips.map(t=>"• "+t).join("   "),CW-30,"500 "+Math.round(fs*0.95)+"px "+F).forEach(l=>{x.fillStyle="#1d2b36";x.font="500 "+Math.round(fs*0.95)+"px "+F;x.fillText(l,R-22,y);y+=lh});
+ y+=8;const bh=190;
+ x.strokeStyle="#87ceeb";x.lineWidth=3;x.strokeRect(L,H-bh-90,CW,bh);x.fillStyle="#224696";x.font="800 "+Math.round(22*sc)+"px "+F;x.fillText("ملاحظات الدكتور وتعديل الخطة",R-12,H-bh-80);
+ x.fillStyle="#6b5200";x.font="600 20px "+F;wrap("الخطة عامة وليست علاجًا، ومفيهاش أي أدوية أو مكملات. الدكتور هو اللي يثبّتها ويعدّلها حسب حالة العميل في الزيارة.",CW,"600 20px "+F).forEach((l,j)=>x.fillText(l,R,H-70+j*28));
+ return{c,y,limit:H-bh-100}}
+function buildSheet(){let sc=1,r;for(;sc>0.55;sc-=0.04){r=drawSheet(sc);if(r.y<=r.limit)break}return r.c}
+function pdfFromCanvas(c){const j=atob(c.toDataURL("image/jpeg",0.92).split(",")[1]),jb=new Uint8Array(j.length);for(let i=0;i<j.length;i++)jb[i]=j.charCodeAt(i);
+ const enc=s=>new TextEncoder().encode(s),parts=[],offs=[];let len=0;const push=b=>{parts.push(b);len+=b.length};
+ push(enc("%PDF-1.4\n"));const obj=(n,body)=>{offs[n]=len;push(enc(n+" 0 obj\n"));push(typeof body==="string"?enc(body):body);push(enc("\nendobj\n"))};
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+ obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+ offs[4]=len;push(enc("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+c.width+" /Height "+c.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jb.length+" >>\nstream\n"));push(jb);push(enc("\nendstream\nendobj\n"));
+ const cs="q 595 0 0 842 0 0 cm /Im0 Do Q";obj(5,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");
+ const xr=len;let t="xref\n0 6\n0000000000 65535 f \n";for(let n=1;n<=5;n++)t+=String(offs[n]).padStart(10,"0")+" 00000 n \n";push(enc(t+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF"));
+ return new Blob(parts,{type:"application/pdf"})}
+let WPDF=null;
+function wfile(){const nm="ورقة-"+(WZ.d.wn||"عميل").replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g,"").trim().replace(/\s+/g,"-")+".pdf";return new File([WPDF],nm,{type:"application/pdf"})}
+async function wpdf(){try{WPDF=pdfFromCanvas(buildSheet())}catch(e){alert("تعذر تجهيز ملف PDF على الجهاز ده. ابعت الرسالة النصية وهي فيها كل البيانات.");return}
+ const f=wfile();
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"ورقة العميل",text:"ورقة العميل من موقع "+PHARMACY});return}catch(e){if(e&&e.name==="AbortError")return}}
+ const u=URL.createObjectURL(WPDF),l=document.createElement("a");l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);
+ alert("تم تنزيل ملف PDF. افتح محادثة واتساب الصيدلية واضغط على المشبك وارفق الملف.")}
 function wsend(){wa(wmsg())}
 function hideSg(){$("sg").classList.remove("show");$("qx").hidden=$("q").value===""}
 function suggest(){
